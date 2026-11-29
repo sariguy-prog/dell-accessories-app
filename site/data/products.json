@@ -749,7 +749,7 @@
     "category": "keyboards",
     "url": "https://cms.co.il/product/keyboard-%d7%90%d7%a0%d7%92%d7%9c%d7%99%d7%aa-%d7%91%d7%9c%d7%91%d7%93-dell-kb-216-usb-black/",
     "image": "https://cms.co.il/wp-content/uploads/2024/12/L_14609-300x238.gif",
-    "inStock": true,
+    "inStock": false,
     "rawSpec": "1Year",
     "warranty_years": 1,
     "color": "שחור",
@@ -780,7 +780,7 @@
     "category": "keyboards",
     "url": "https://cms.co.il/product/keyboard-hebrew-qwerty-dell-kb-522-wired-business-multimedia-usb-keyboard-black-kit/",
     "image": "https://cms.co.il/wp-content/uploads/2024/12/L_15219.jpg",
-    "inStock": true,
+    "inStock": false,
     "rawSpec": "1Year",
     "warranty_years": 1,
     "color": "שחור",
@@ -798,19 +798,6 @@
     "warranty_years": 3,
     "color": null,
     "connectivity": null,
-    "fullSpecs": []
-  },
-  {
-    "sku": "545-BBFQ-HB",
-    "name": "Alienware Pro Wireless Gaming Keyboard-Hebrew Dark Side of the Moon",
-    "category": "keyboards",
-    "url": "https://cms.co.il/product/alienware-pro-wireless-gaming-keyboard-hebrew-dark-side-of-the-moon/",
-    "image": "https://cms.co.il/wp-content/uploads/2026/03/545-BBFQ-600x208.avif",
-    "inStock": false,
-    "rawSpec": "2year",
-    "warranty_years": 2,
-    "color": null,
-    "connectivity": "Wireless",
     "fullSpecs": []
   },
   {
