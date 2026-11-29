@@ -51,14 +51,27 @@ if (-not $hasChanges) {
         Write-Log "git commit failed (exit code $LASTEXITCODE)"
         exit 1
     }
+}
 
+# Merge in anything pushed to GitHub from elsewhere (e.g. design changes) before pushing.
+# Without this, one outside commit makes every nightly push get rejected, and the
+# updates pile up locally while the live site goes stale (happened Sept-Nov 2026).
+git pull --no-rebase --no-edit 2>&1 | ForEach-Object { Write-Log $_ }
+if ($LASTEXITCODE -ne 0) {
+    Write-Log "git pull failed (exit code $LASTEXITCODE) - resolve manually"
+    git merge --abort 2>&1 | Out-Null
+    exit 1
+}
+
+# Push whenever local is ahead - also covers commits left over from an earlier failed push.
+$ahead = (git rev-list --count "@{u}..HEAD" 2>$null)
+if ($ahead -and [int]$ahead -gt 0) {
     git push 2>&1 | ForEach-Object { Write-Log $_ }
     if ($LASTEXITCODE -ne 0) {
         Write-Log "git push failed (exit code $LASTEXITCODE)"
         exit 1
     }
-
-    Write-Log "Catalog updated and pushed successfully"
+    Write-Log "Catalog updated and pushed successfully ($ahead commit(s))"
 }
 
 Write-Log "Done"
