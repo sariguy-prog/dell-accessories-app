@@ -21,6 +21,9 @@ const USER_AGENT = `SmartDeal-CatalogBot/1.0 (+contact: ${CONTACT_EMAIL})`;
 const MIN_DELAY_MS = 1000;
 const MAX_DELAY_MS = 2000;
 const MIN_ACCEPTABLE_RATIO = 0.9; // אם נאספו פחות מ-90% מהריצה הקודמת - לעצור ולהתריע (לכל מחלקה בנפרד)
+// במחלקות קטנות מוצר אחד שירד מהאתר הוא כבר יותר מ-10%, ואז המחלקה הייתה "נתקעת" לנצח
+// (ההשוואה היא מול הנתונים הישנים שנשמרו). ירידה של עד 2 מוצרים נחשבת שינוי רגיל.
+const MAX_TOLERATED_DROP = 2;
 
 // ============================================================
 // מחלקות (departments) - קטגוריות המשנה של "אביזרי מחשב" מסוננות ל-Dell בלבד
@@ -305,7 +308,8 @@ async function main() {
 
     if (existingForCategory.length > 0) {
       const ratio = scraped.length / existingForCategory.length;
-      if (ratio < MIN_ACCEPTABLE_RATIO) {
+      const drop = existingForCategory.length - scraped.length;
+      if (ratio < MIN_ACCEPTABLE_RATIO && drop > MAX_TOLERATED_DROP) {
         anyRejected = true;
         rejected.push({ category: category.id, label: category.label, products: scraped });
         console.error(
@@ -333,7 +337,9 @@ async function main() {
       `\n⚠️  מחלקה אחת או יותר לא עודכנה (ר' אזהרות למעלה). התוצאה שנאספה בכל זאת ` +
         `נשמרה לבדיקה ידנית בקובץ:\n${BACKUP_PATH}`
     );
-    process.exitCode = 1;
+    // מחלקה שנדחתה שומרת את הנתונים הישנים שלה, ולכן הקובץ שנכתב תקין ואפשר לפרסם
+    // את שאר המחלקות. נכשלים (exit code 1, בלי commit) רק אם כל המחלקות נדחו.
+    if (rejected.length === CATEGORIES.length) process.exitCode = 1;
   }
 }
 
