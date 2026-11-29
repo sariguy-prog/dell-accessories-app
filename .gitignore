@@ -1,3 +1,4 @@
 node_modules/
 site/data/products.rejected.json
 logs/
+.claude/

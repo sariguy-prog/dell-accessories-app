@@ -54,6 +54,7 @@ const CATEGORY_ORDER = [
 const state = {
   products: [],
   recommendedSkus: new Set(),
+  prices: {}, // מק"ט -> מחיר ללקוח (data/prices.json)
   selectedCategories: new Set(), // ריק = כל הקטגוריות
   activeFilters: {}, // key -> Set of selected values
   searchText: "",
@@ -73,16 +74,54 @@ function buildWhatsappUrl(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
+// מחיר ללקוח מתוך data/prices.json (מק"ט -> מחיר בש"ח כולל מע"מ). מוצר בלי מחיר
+// בקובץ ממשיך להציג "בקשו הצעה" כמו קודם.
+function priceFor(p) {
+  const v = state.prices[String(p.sku || "").trim().toUpperCase()];
+  return typeof v === "number" && v > 0 ? v : null;
+}
+
+function formatPrice(v) {
+  return `₪${v.toLocaleString("he-IL")}`;
+}
+
 function singleProductMessage(p) {
+  const price = priceFor(p);
+  if (price) {
+    return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${p.sku}) במחיר ${formatPrice(price)}`;
+  }
   const specs = specListForMessage(p);
   const specsPart = specs ? `, עם המפרט: ${specs}` : "";
   return `שלום, אני מעוניין בהצעת מחיר עבור: ${p.name} (מק"ט ${p.sku})${specsPart}`;
 }
 
+function fillPriceNote(el, p) {
+  const price = priceFor(p);
+  el.innerHTML = "";
+  if (price) {
+    el.className = "price-tag";
+    const amount = document.createElement("span");
+    amount.className = "price-amount";
+    amount.textContent = formatPrice(price);
+    const vat = document.createElement("span");
+    vat.className = "price-vat";
+    vat.textContent = "כולל מע\"מ";
+    el.append(amount, vat);
+  } else {
+    el.className = "price-note";
+    el.textContent = "מחיר בהתאמה אישית - בקשו הצעה";
+  }
+}
+
+function whatsappLabel(p) {
+  return priceFor(p) ? "להזמנה בוואטסאפ" : "בקשו הצעת מחיר בוואטסאפ";
+}
+
 async function loadData() {
-  const [productsRes, recommendedRes] = await Promise.all([
+  const [productsRes, recommendedRes, pricesRes] = await Promise.all([
     fetch("data/products.json"),
     fetch("data/recommended-skus.json"),
+    fetch("data/prices.json").catch(() => null),
   ]);
   const products = await productsRes.json();
   let recommended = [];
@@ -91,8 +130,15 @@ async function loadData() {
   } catch {
     recommended = [];
   }
+  let prices = {};
+  try {
+    if (pricesRes && pricesRes.ok) prices = await pricesRes.json();
+  } catch {
+    prices = {};
+  }
   state.products = products;
   state.recommendedSkus = new Set(recommended);
+  state.prices = prices;
 }
 
 // מוצרים שאינם במלאי לא מוצגים באתר כלל - הלקוח לא אמור לראות ולבקש הצעת
@@ -396,8 +442,7 @@ function createProductCard(p) {
   card.appendChild(stockBadge);
 
   const priceNote = document.createElement("p");
-  priceNote.className = "price-note";
-  priceNote.textContent = "מחיר בהתאמה אישית - בקשו הצעה";
+  fillPriceNote(priceNote, p);
   card.appendChild(priceNote);
 
   const footer = document.createElement("div");
@@ -407,7 +452,7 @@ function createProductCard(p) {
   waBtn.href = buildWhatsappUrl(singleProductMessage(p));
   waBtn.target = "_blank";
   waBtn.rel = "noopener";
-  waBtn.textContent = "בקשו הצעת מחיר בוואטסאפ";
+  waBtn.textContent = whatsappLabel(p);
   footer.appendChild(waBtn);
   card.appendChild(footer);
 
@@ -427,8 +472,11 @@ function openProductModal(p) {
 
   document.getElementById("modalRecommendedBadge").hidden = !state.recommendedSkus.has(p.sku);
 
+  fillPriceNote(document.getElementById("modalPriceNote"), p);
+
   const waBtn = document.getElementById("modalWhatsappBtn");
   waBtn.href = buildWhatsappUrl(singleProductMessage(p));
+  waBtn.textContent = whatsappLabel(p);
 
   const specsTable = document.getElementById("modalSpecsTable");
   specsTable.innerHTML = "";
