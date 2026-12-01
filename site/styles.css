@@ -29,43 +29,105 @@ body {
 }
 
 .site-header {
-  position: relative;
-  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  background: linear-gradient(120deg, var(--brand), var(--brand-dark));
   color: #fff;
-  padding: 20px 16px 18px;
-  text-align: center;
-  overflow: hidden;
+  padding: 36px 16px;
 }
 
+.site-header-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  align-items: center;
+  gap: 16px 56px;
+}
+
+.header-greeting {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* 700 ולא 800: במשקל 800 הדפדפן עובר לגופן בלי עברית */
 .site-header h1 {
-  margin: 0 0 6px;
-  font-size: 1.35rem;
-  font-weight: 800;
+  margin: 0 0 10px;
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .subtitle {
-  margin: 0 auto;
-  max-width: 60ch;
-  opacity: 0.92;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  margin: 0;
+  max-width: 58ch;
+  text-wrap: balance;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
-.header-notice {
-  display: inline-flex;
+.header-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.header-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  column-gap: 14px;
   align-items: center;
-  gap: 6px;
-  margin: 8px auto 0;
-  background: var(--notice-bg);
-  color: var(--notice-text);
+}
+
+.header-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--brand-dark);
   font-weight: 700;
-  font-size: 0.8rem;
-  padding: 5px 14px;
-  border-radius: 999px;
+}
+
+.header-steps strong {
+  font-size: 1.02rem;
+}
+
+.header-steps span {
+  font-size: 0.88rem;
+}
+
+@media (max-width: 900px) {
+  .site-header {
+    padding: 24px 0;
+  }
+
+  .site-header-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .header-steps {
+    gap: 10px;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+  }
+
+  .toggle-filters-btn {
+    width: 100%;
+  }
 }
 
 .toggle-filters-btn {
-  margin-top: 14px;
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.5);
