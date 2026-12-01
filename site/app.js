@@ -1,6 +1,12 @@
 const WHATSAPP_NUMBER = "972506476817";
 const SHIPPING_PRICE = 30; // דמי משלוח שמתווספים להודעת ההזמנה בוואטסאפ
 
+// סימני LRM סביב מק"ט, כדי ש-470-BFBN לא יוצג הפוך בתוך טקסט עברי (גם בוואטסאפ)
+function ltr(text) {
+  const LRM = String.fromCharCode(0x200e);
+  return LRM + text + LRM;
+}
+
 const ACCESSORY_FILTER_FIELDS = [
   { key: "color", label: "צבע" },
   { key: "connectivity", label: "קישוריות" },
@@ -89,11 +95,11 @@ function formatPrice(v) {
 function singleProductMessage(p) {
   const price = priceFor(p);
   if (price) {
-    return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${p.sku}) במחיר ${formatPrice(price)} + ${formatPrice(SHIPPING_PRICE)} משלוח, סה"כ ${formatPrice(price + SHIPPING_PRICE)}`;
+    return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${ltr(p.sku)}) במחיר ${formatPrice(price)} + ${formatPrice(SHIPPING_PRICE)} משלוח, סה"כ ${formatPrice(price + SHIPPING_PRICE)}`;
   }
   const specs = specListForMessage(p);
   const specsPart = specs ? `, עם המפרט: ${specs}` : "";
-  return `שלום, אני מעוניין בהצעת מחיר עבור: ${p.name} (מק"ט ${p.sku})${specsPart}`;
+  return `שלום, אני מעוניין בהצעת מחיר עבור: ${p.name} (מק"ט ${ltr(p.sku)})${specsPart}`;
 }
 
 function fillPriceNote(el, p) {
@@ -428,7 +434,7 @@ function createProductCard(p) {
 
   const sku = document.createElement("p");
   sku.className = "product-sku";
-  sku.textContent = `מק"ט: ${p.sku}`;
+  sku.textContent = `מק"ט: ${ltr(p.sku)}`;
   card.appendChild(sku);
 
   const spec = document.createElement("p");
@@ -464,7 +470,7 @@ function openProductModal(p) {
   document.getElementById("modalImage").src = p.image;
   document.getElementById("modalImage").alt = p.name;
   document.getElementById("modalProductName").textContent = p.name;
-  document.getElementById("modalSku").textContent = `מק"ט: ${p.sku}`;
+  document.getElementById("modalSku").textContent = `מק"ט: ${ltr(p.sku)}`;
   document.getElementById("modalSpec").textContent = specLine(p);
 
   const stockBadge = document.getElementById("modalStockBadge");
