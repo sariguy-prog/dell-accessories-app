@@ -82,7 +82,7 @@ function buildWhatsappUrl(text) {
 }
 
 // מחיר ללקוח מתוך data/prices.json (מק"ט -> מחיר בש"ח כולל מע"מ). מוצר בלי מחיר
-// בקובץ ממשיך להציג "בקשו הצעה" כמו קודם.
+// בקובץ מוצג כ"מחיר בהתאמה אישית".
 function priceFor(p) {
   const v = state.prices[String(p.sku || "").trim().toUpperCase()];
   return typeof v === "number" && v > 0 ? v : null;
@@ -99,7 +99,7 @@ function singleProductMessage(p) {
   }
   const specs = specListForMessage(p);
   const specsPart = specs ? `, עם המפרט: ${specs}` : "";
-  return `שלום, אני מעוניין בהצעת מחיר עבור: ${p.name} (מק"ט ${ltr(p.sku)})${specsPart}`;
+  return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${ltr(p.sku)})${specsPart}`;
 }
 
 function fillPriceNote(el, p) {
@@ -116,12 +116,12 @@ function fillPriceNote(el, p) {
     el.append(amount, vat);
   } else {
     el.className = "price-note";
-    el.textContent = "מחיר בהתאמה אישית - בקשו הצעה";
+    el.textContent = "מחיר בהתאמה אישית";
   }
 }
 
-function whatsappLabel(p) {
-  return priceFor(p) ? "להזמנה בוואטסאפ" : "בקשו הצעת מחיר בוואטסאפ";
+function whatsappLabel() {
+  return "הזמינו בוואטסאפ";
 }
 
 async function loadData() {
@@ -459,7 +459,7 @@ function createProductCard(p) {
   waBtn.href = buildWhatsappUrl(singleProductMessage(p));
   waBtn.target = "_blank";
   waBtn.rel = "noopener";
-  waBtn.textContent = whatsappLabel(p);
+  waBtn.textContent = whatsappLabel();
   footer.appendChild(waBtn);
   card.appendChild(footer);
 
@@ -483,7 +483,7 @@ function openProductModal(p) {
 
   const waBtn = document.getElementById("modalWhatsappBtn");
   waBtn.href = buildWhatsappUrl(singleProductMessage(p));
-  waBtn.textContent = whatsappLabel(p);
+  waBtn.textContent = whatsappLabel();
 
   const specsTable = document.getElementById("modalSpecsTable");
   specsTable.innerHTML = "";
