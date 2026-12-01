@@ -1,4 +1,5 @@
 const WHATSAPP_NUMBER = "972506476817";
+const SHIPPING_PRICE = 30; // דמי משלוח שמתווספים להודעת ההזמנה בוואטסאפ
 
 const ACCESSORY_FILTER_FIELDS = [
   { key: "color", label: "צבע" },
@@ -88,7 +89,7 @@ function formatPrice(v) {
 function singleProductMessage(p) {
   const price = priceFor(p);
   if (price) {
-    return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${p.sku}) במחיר ${formatPrice(price)}`;
+    return `שלום, אני מעוניין להזמין: ${p.name} (מק"ט ${p.sku}) במחיר ${formatPrice(price)} + ${formatPrice(SHIPPING_PRICE)} משלוח, סה"כ ${formatPrice(price + SHIPPING_PRICE)}`;
   }
   const specs = specListForMessage(p);
   const specsPart = specs ? `, עם המפרט: ${specs}` : "";
