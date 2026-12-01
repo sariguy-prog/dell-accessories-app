@@ -15,8 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = path.join(__dirname, "..", "site", "data", "products.json");
 const BACKUP_PATH = path.join(__dirname, "..", "site", "data", "products.rejected.json");
 
-const CONTACT_EMAIL = "sariguy@gmail.com";
-const USER_AGENT = `SmartDeal-CatalogBot/1.0 (+contact: ${CONTACT_EMAIL})`;
+const USER_AGENT = "CatalogBot/1.0";
 
 const MIN_DELAY_MS = 1000;
 const MAX_DELAY_MS = 2000;
